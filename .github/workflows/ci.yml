@@ -8,13 +8,23 @@ on:
 
 jobs:
   test:
-    name: PHP ${{ matrix.php }} on ${{ matrix.os }}
+    name: PHP ${{ matrix.php }} on ${{ matrix.os }}${{ matrix.experimental && ' (APCu / phpredis from source)' || '' }}
+    continue-on-error: ${{ matrix.experimental == true }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest]
-        php: ['8.3', '8.4', '8.5']
+        php: ['8.3', '8.4', '8.5', '8.6']
+        include:
+          # APCu 5.1.28 and phpredis 6.3.0, the latest releases, do not build on PHP 8.6; their
+          # development branches do. Until releases support 8.6, build both from source and do
+          # not block on this job.
+          - php: '8.6'
+            os: ubuntu-latest
+            apcu: apcu-krakjoe/apcu@master
+            redis: redis-phpredis/phpredis@develop
+            experimental: true
 
     services:
       redis:
@@ -33,10 +43,15 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          extensions: apcu, pcntl, redis, sockets, zip
+          extensions: ${{ matrix.apcu || 'apcu' }}, pcntl, ${{ matrix.redis || 'redis' }}, sockets, zip
           ini-values: apc.enabled=1, apc.enable_cli=1, apc.shm_size=256M, memory_limit=512M
           coverage: none
           tools: composer:v2
+        env:
+          # setup-php 2.40.0 cannot build an extension from git on bash 5.3 (ubuntu 26.04) unless
+          # its sub directory is given: it runs `cd ""`. Fixed upstream in 7542bc9, not yet released.
+          APCU_PATH: .
+          REDIS_PATH: .
 
       - name: Get Composer cache directory
         id: composer-cache

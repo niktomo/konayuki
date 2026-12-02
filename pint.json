@@ -1,6 +1,7 @@
 {
     "preset": "laravel",
     "rules": {
-        "not_operator_with_successor_space": true
+        "not_operator_with_successor_space": true,
+        "declare_strict_types": true
     }
 }

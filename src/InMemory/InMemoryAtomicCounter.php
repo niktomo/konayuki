@@ -13,6 +13,7 @@ final class InMemoryAtomicCounter implements AtomicCounter
 
     private bool $reinitConsumed = false;
 
+    #[\Override]
     public function nextSequence(string $key, int $initialValue, int $ttlSeconds): int
     {
         unset($ttlSeconds);
@@ -26,6 +27,7 @@ final class InMemoryAtomicCounter implements AtomicCounter
         return $this->store[$key];
     }
 
+    #[\Override]
     public function wasReinitialized(): bool
     {
         if ($this->reinitConsumed) {

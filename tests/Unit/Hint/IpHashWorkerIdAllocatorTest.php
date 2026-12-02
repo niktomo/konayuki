@@ -6,11 +6,13 @@ namespace Konayuki\Tests\Unit\Hint;
 
 use Konayuki\Hint\IpHashWorkerIdAllocator;
 use Konayuki\Layout;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class IpHashWorkerIdAllocatorTest extends TestCase
 {
-    public function test_returns_value_within_max_workers(): void
+    #[Test]
+    public function returns_value_within_max_workers(): void
     {
         // Arrange
         $allocator = new IpHashWorkerIdAllocator(ipOverride: '10.0.5.42', maxWorkers: 1024);
@@ -23,7 +25,8 @@ final class IpHashWorkerIdAllocatorTest extends TestCase
         self::assertLessThan(1024, $id, 'worker_id must be < maxWorkers');
     }
 
-    public function test_is_deterministic_for_same_ip(): void
+    #[Test]
+    public function is_deterministic_for_same_ip(): void
     {
         // Arrange
         $a = new IpHashWorkerIdAllocator(ipOverride: '192.168.1.10');
@@ -33,7 +36,8 @@ final class IpHashWorkerIdAllocatorTest extends TestCase
         self::assertSame($a->acquire(), $b->acquire(), 'same IP must yield same worker_id');
     }
 
-    public function test_handles_ipv6_address(): void
+    #[Test]
+    public function handles_ipv6_address(): void
     {
         // Arrange — IpHash does not require IPv4 (unlike IpLastOctet)
         $allocator = new IpHashWorkerIdAllocator(ipOverride: '2001:db8::1', maxWorkers: 1024);
@@ -46,7 +50,8 @@ final class IpHashWorkerIdAllocatorTest extends TestCase
         self::assertLessThan(1024, $id, 'IPv6 hash falls in valid range');
     }
 
-    public function test_from_layout_constrains_to_layout_max_workers(): void
+    #[Test]
+    public function from_layout_constrains_to_layout_max_workers(): void
     {
         // Arrange — layout with non-default workerBits
         $layout = new Layout(epochMs: 0, timestampBits: 41, workerBits: 8, sequenceBits: 14);
@@ -60,7 +65,8 @@ final class IpHashWorkerIdAllocatorTest extends TestCase
         self::assertLessThanOrEqual($layout->maxWorkerId, $id, 'worker_id must not exceed layout max');
     }
 
-    public function test_from_layout_matches_manual_construction(): void
+    #[Test]
+    public function from_layout_matches_manual_construction(): void
     {
         // Arrange
         $layout = Layout::default();
@@ -73,7 +79,8 @@ final class IpHashWorkerIdAllocatorTest extends TestCase
         self::assertSame($via_factory->acquire(), $manually->acquire(), 'fromLayout matches manual construction');
     }
 
-    public function test_typically_distributes_adjacent_subnet_ips(): void
+    #[Test]
+    public function typically_distributes_adjacent_subnet_ips(): void
     {
         // Arrange — 16 adjacent IPs in same /28 should distribute non-trivially
         $workers = [];

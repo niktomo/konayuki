@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Konayuki\Tests\Unit\Hint;
 
 use Konayuki\Hint\HintHasher;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class HintHasherTest extends TestCase
 {
-    public function test_returns_value_within_range(): void
+    #[Test]
+    public function returns_value_within_range(): void
     {
         // Arrange
         $maxWorkers = 1024;
@@ -22,7 +24,8 @@ final class HintHasherTest extends TestCase
         self::assertLessThan($maxWorkers, $id, 'worker_id must be < maxWorkers');
     }
 
-    public function test_is_deterministic_for_same_input(): void
+    #[Test]
+    public function is_deterministic_for_same_input(): void
     {
         // Act
         $a = HintHasher::toWorkerId('host-7.example', 1024);
@@ -32,7 +35,8 @@ final class HintHasherTest extends TestCase
         self::assertSame($a, $b, 'same hint must produce same worker_id across calls');
     }
 
-    public function test_different_hints_typically_produce_different_ids(): void
+    #[Test]
+    public function different_hints_typically_produce_different_ids(): void
     {
         // Arrange — two hints that differ only by one character
         $a = HintHasher::toWorkerId('host-1', 1024);
@@ -42,13 +46,15 @@ final class HintHasherTest extends TestCase
         self::assertNotSame($a, $b, 'adjacent hints should hash to different worker_ids');
     }
 
-    public function test_rejects_empty_hint(): void
+    #[Test]
+    public function rejects_empty_hint(): void
     {
         $this->expectException(\InvalidArgumentException::class);
         HintHasher::toWorkerId('', 1024);
     }
 
-    public function test_rejects_zero_max_workers(): void
+    #[Test]
+    public function rejects_zero_max_workers(): void
     {
         $this->expectException(\InvalidArgumentException::class);
         HintHasher::toWorkerId('host', 0);

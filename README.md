@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![PHP](https://img.shields.io/badge/PHP-%5E8.3-777bb4)](composer.json)
-[![Laravel](https://img.shields.io/badge/Laravel-12%20%7C%2013-ff2d20)](composer.json)
+[![Laravel](https://img.shields.io/badge/Laravel-13-ff2d20)](composer.json)
 
 **English** | [日本語](README-ja.md)
 
@@ -36,6 +36,7 @@ High-throughput **63-bit Snowflake ID generator** with a **Hexagonal architectur
 
 ## Table of Contents
 
+- [Requirements](#requirements)
 - [Quick Start](#quick-start)
 - [Configuration Matrix](#configuration-matrix-pick-your-shape)
 - [Concurrency Model](#concurrency-model-what-makes-next-multi-process-safe)
@@ -43,12 +44,19 @@ High-throughput **63-bit Snowflake ID generator** with a **Hexagonal architectur
 - [worker_id Strategy (boot-time uniqueness)](#worker_id-strategy-boot-time-uniqueness)
 - [Bit Layout](#bit-layout)
 - [Epoch](#epoch)
-- [Timestamp Strategy](#timestamp-strategy)
+- [Sequence Strategy](#sequence-strategy)
 - [Benchmarks](#benchmarks)
 - [Why Konayuki?](#why-konayuki)
 - [FAQ](#faq)
 
 ---
+
+## Requirements
+
+- PHP ^8.3 (tested on 8.3, 8.4, 8.5 and 8.6)
+- Laravel ^13.0 (on Laravel 12, use the 1.x line: `composer require niktomo/konayuki:^1.0`)
+- `ext-apcu` for the default counter. On PHP 8.6, APCu 5.1.28 — the latest release — does not build; until a release supports 8.6, build APCu from its [master branch](https://github.com/krakjoe/apcu).
+- `ext-redis` (phpredis) only if you use `RedisAtomicCounter`. phpredis 6.3.0 does not build on PHP 8.6 either; its [`develop` branch](https://github.com/phpredis/phpredis) does.
 
 ## Quick Start
 
@@ -89,7 +97,7 @@ Default config (no `.env` needed):
 |---|---|---|---|
 | PHP-FPM / FrankenPHP / Octane | APCu | file-lock | *(empty — defaults work)* |
 | Multi-process queue workers | APCu | file-lock | *(empty)* |
-| Local testing (no APCu) | file | file-lock | `KONAYUKI_COUNTER=file` |
+| Local testing (no APCu) | file | file-lock | *(bind `FileAtomicCounter` — see [Switching the counter](#switching-the-counter))* |
 
 ### Multi-host (2–1024 hosts) — `file-lock` is unsafe here
 
@@ -99,7 +107,7 @@ Default config (no `.env` needed):
 | ECS / Nomad / orchestrator gives task index | APCu | fixed | `KONAYUKI_WORKER_ID_MODE=fixed`<br>`KONAYUKI_WORKER_ID=${ECS_TASK_INDEX}` |
 | Bare metal / VMs, all hosts in one /24 subnet | APCu | ip-last-octet | `KONAYUKI_WORKER_ID_MODE=ip-last-octet` |
 | Bare metal / VMs across multiple subnets | APCu | ip-hash | `KONAYUKI_WORKER_ID_MODE=ip-hash` |
-| Containers without APCu, multi-host | redis | hostname-hash | `KONAYUKI_COUNTER=redis`<br>`KONAYUKI_WORKER_ID_MODE=hostname-hash` |
+| Containers without APCu, multi-host | redis | hostname-hash | `KONAYUKI_WORKER_ID_MODE=hostname-hash`<br>*(+ bind `RedisAtomicCounter` — see [Switching the counter](#switching-the-counter))* |
 
 ### Very large fleets (>1024 hosts)
 
@@ -160,7 +168,7 @@ Konayuki has **only one PHP-userland lock** — the boot-time `flock` for `worke
 | Adapter | Throughput | Latency | Lock scope | Survives restart? | Requires |
 |---|---|---|---|---|---|
 | **APCu** *(default)* | **~2.5M IDs/sec** | ~400 ns | one PHP master process | no (in-memory) | `ext-apcu` |
-| **Redis** | ~12K IDs/sec | ~86 µs | cluster-wide | yes | Redis + `ext-redis` |
+| **Redis** | ~12K IDs/sec | ~86 µs | cluster-wide | yes | Redis + `ext-redis` (phpredis; Predis is not supported) |
 | **File** | ~800 IDs/sec | ~1.2 ms | host-wide (`flock`) | yes | local FS |
 
 ### When to switch
@@ -178,23 +186,31 @@ flowchart TD
 
 The **APCu + per-host worker_id** combination is the production sweet spot: each host runs its own APCu counter (no network hop), and the unique `worker_id` makes cross-host collisions impossible by construction.
 
-### `.env` examples
+### Switching the counter
 
-```dotenv
-# Default (APCu) — no env needed
-# KONAYUKI_COUNTER=apcu
+The service provider binds `Konayuki\AtomicCounter` to `ApcuAtomicCounter`; there is no `.env` switch for the counter. To use another backend, bind `AtomicCounter` in your own service provider — application providers are registered after package providers, so your binding wins:
 
-# Switch to Redis
-KONAYUKI_COUNTER=redis
-REDIS_HOST=127.0.0.1
-REDIS_PORT=6379
+```php
+// app/Providers/AppServiceProvider.php
+use Illuminate\Support\Facades\Redis;
+use Konayuki\AtomicCounter;
+use Konayuki\File\FileAtomicCounter;
+use Konayuki\Redis\RedisAtomicCounter;
 
-# Switch to file-based (testing only — extremely slow)
-KONAYUKI_COUNTER=file
-KONAYUKI_COUNTER_FILE_DIR=/tmp/konayuki
+public function register(): void
+{
+    // Redis — shared by every host (requires the phpredis client: REDIS_CLIENT=phpredis)
+    $this->app->singleton(AtomicCounter::class, static fn (): AtomicCounter => new RedisAtomicCounter(
+        Redis::connection()->client(),
+        keyPrefix: 'konayuki:',
+    ));
+
+    // File — testing only, extremely slow
+    // $this->app->singleton(AtomicCounter::class, static fn (): AtomicCounter => new FileAtomicCounter(
+    //     storage_path('konayuki/counter.state'),
+    // ));
+}
 ```
-
-> **Note:** `KONAYUKI_COUNTER` switching is wired in `config/konayuki.php`. If you forked an older copy, ensure the `counter` block is present.
 
 ### APCu sizing (`apc.shm_size`)
 
@@ -499,13 +515,13 @@ long id = long.Parse(response["id"]);
 ```php
 use Kasumi\Scrambler;
 
-$scrambler = new Scrambler(salt: (int) env('SCRAMBLE_SALT'));
+$scrambler = app(Scrambler::class); // salt from KASUMI_SCRAMBLE_SALT (kasumi's Laravel integration)
 
 // encode
 'id' => (string) $scrambler->scramble($id->value),   // "0yhgff51j5fube" (14-char base36)
 
-// decode (involutory — same call)
-$originalValue = $scrambler->scramble($encoded)->toInt();
+// decode a string ID received from a client (kasumi 2.0+)
+$originalValue = $scrambler->unscramble($encoded);
 ```
 
 ### Why APCu instead of Redis by default?

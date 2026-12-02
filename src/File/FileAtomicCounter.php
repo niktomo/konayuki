@@ -14,11 +14,11 @@ use Konayuki\AtomicCounter;
  * All counter state lives in one JSON file, serialized via flock(LOCK_EX). Suitable
  * for low-throughput services or as a non-APCu deployment option.
  */
-final class FileAtomicCounter implements AtomicCounter
+final readonly class FileAtomicCounter implements AtomicCounter
 {
-    private readonly string $sentinelKey;
+    private string $sentinelKey;
 
-    public function __construct(public readonly string $stateFile)
+    public function __construct(public string $stateFile)
     {
         $dir = dirname($stateFile);
         if (! is_dir($dir) && ! @mkdir($dir, 0775, true) && ! is_dir($dir)) {
@@ -27,6 +27,7 @@ final class FileAtomicCounter implements AtomicCounter
         $this->sentinelKey = sprintf('__konayuki_alive__%d__', getmypid());
     }
 
+    #[\Override]
     public function nextSequence(string $key, int $initialValue, int $ttlSeconds): int
     {
         $fp = $this->openExclusive();
@@ -51,6 +52,7 @@ final class FileAtomicCounter implements AtomicCounter
         }
     }
 
+    #[\Override]
     public function wasReinitialized(): bool
     {
         $fp = $this->openExclusive();

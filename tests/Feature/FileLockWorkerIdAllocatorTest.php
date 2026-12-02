@@ -5,18 +5,21 @@ declare(strict_types=1);
 namespace Konayuki\Tests\Feature;
 
 use Konayuki\FileLock\FileLockWorkerIdAllocator;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class FileLockWorkerIdAllocatorTest extends TestCase
 {
     private string $tmpDir;
 
+    #[\Override]
     protected function setUp(): void
     {
         $this->tmpDir = sys_get_temp_dir().'/konayuki-test-'.uniqid();
         mkdir($this->tmpDir, 0775, true);
     }
 
+    #[\Override]
     protected function tearDown(): void
     {
         $files = glob($this->tmpDir.'/*') ?: [];
@@ -26,20 +29,22 @@ final class FileLockWorkerIdAllocatorTest extends TestCase
         @rmdir($this->tmpDir);
     }
 
-    public function test_first_acquire_returns_zero(): void
+    #[Test]
+    public function first_acquire_returns_zero(): void
     {
-        // Arrange
+        // Given
         $allocator = new FileLockWorkerIdAllocator($this->tmpDir, maxWorkers: 16);
 
-        // Act
+        // When
         $id = $allocator->acquire();
 
-        // Assert
+        // Then
         self::assertSame(0, $id, 'first allocator picks worker 0');
         self::assertFileExists($this->tmpDir.'/worker-0.lock', 'lock file created');
     }
 
-    public function test_second_concurrent_allocator_picks_one(): void
+    #[Test]
+    public function second_concurrent_allocator_picks_one(): void
     {
         // Given — first allocator holds slot 0
         $a = new FileLockWorkerIdAllocator($this->tmpDir, maxWorkers: 16);
@@ -53,20 +58,22 @@ final class FileLockWorkerIdAllocatorTest extends TestCase
         self::assertSame(1, $idB, 'second allocator picks the next free slot');
     }
 
-    public function test_acquire_is_idempotent_per_instance(): void
+    #[Test]
+    public function acquire_is_idempotent_per_instance(): void
     {
-        // Arrange
+        // Given
         $a = new FileLockWorkerIdAllocator($this->tmpDir, maxWorkers: 16);
 
-        // Act
+        // When
         $first = $a->acquire();
         $second = $a->acquire();
 
-        // Assert
+        // Then
         self::assertSame($first, $second, 'acquire returns same value when called twice on same instance');
     }
 
-    public function test_release_frees_slot_for_reuse(): void
+    #[Test]
+    public function release_frees_slot_for_reuse(): void
     {
         // Given — allocator A holds slot 0 then releases
         $a = new FileLockWorkerIdAllocator($this->tmpDir, maxWorkers: 16);
@@ -81,7 +88,8 @@ final class FileLockWorkerIdAllocatorTest extends TestCase
         self::assertSame(0, $idB, 'released slot is reusable');
     }
 
-    public function test_throws_when_pool_exhausted(): void
+    #[Test]
+    public function throws_when_pool_exhausted(): void
     {
         // Given — fill the pool
         $allocators = [];

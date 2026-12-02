@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Konayuki\Tests\Feature;
 
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -16,16 +17,17 @@ use PHPUnit\Framework\TestCase;
  */
 final class ParallelCollisionTest extends TestCase
 {
-    private const PROCESSES = 6;
+    private const int PROCESSES = 6;
 
-    private const IDS_PER_PROCESS = 2_000;
+    private const int IDS_PER_PROCESS = 2_000;
 
-    private const BARRIER_PROCESSES = 8;
+    private const int BARRIER_PROCESSES = 8;
 
-    private const BARRIER_IDS_PER_PROCESS = 1_000;
+    private const int BARRIER_IDS_PER_PROCESS = 1_000;
 
-    private const BARRIER_DELAY_US = 500_000;
+    private const int BARRIER_DELAY_US = 500_000;
 
+    #[\Override]
     protected function setUp(): void
     {
         if (! extension_loaded('apcu') || ! ini_get('apc.enable_cli')) {
@@ -36,7 +38,8 @@ final class ParallelCollisionTest extends TestCase
         }
     }
 
-    public function test_parallel_processes_emit_zero_duplicate_ids(): void
+    #[Test]
+    public function parallel_processes_emit_zero_duplicate_ids(): void
     {
         // Given — N child PHP processes share APCu (single host) and a FileLock allocator
         $script = $this->writeChildScript();
@@ -116,7 +119,8 @@ final class ParallelCollisionTest extends TestCase
         }
     }
 
-    public function test_eight_processes_starting_simultaneously_emit_8000_unique_ids(): void
+    #[Test]
+    public function eight_processes_starting_simultaneously_emit_8000_unique_ids(): void
     {
         // Given — 8 child processes share a common barrier timestamp; each will busy-spin
         // until the wall clock crosses the barrier, then immediately emit 1000 IDs. This

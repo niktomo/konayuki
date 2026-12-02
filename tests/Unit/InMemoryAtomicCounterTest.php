@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Konayuki\Tests\Unit;
 
 use Konayuki\InMemory\InMemoryAtomicCounter;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class InMemoryAtomicCounterTest extends TestCase
 {
-    public function test_first_call_returns_initial_value(): void
+    #[Test]
+    public function first_call_returns_initial_value(): void
     {
         // Arrange
         $counter = new InMemoryAtomicCounter;
@@ -20,7 +22,8 @@ final class InMemoryAtomicCounterTest extends TestCase
         self::assertSame(2, $counter->nextSequence('k', 0, 2), 'third call increments to 2');
     }
 
-    public function test_first_call_honors_nonzero_initial_value(): void
+    #[Test]
+    public function first_call_honors_nonzero_initial_value(): void
     {
         // Arrange
         $counter = new InMemoryAtomicCounter;
@@ -36,7 +39,8 @@ final class InMemoryAtomicCounterTest extends TestCase
         self::assertSame(702, $c, 'third call increments to 702');
     }
 
-    public function test_different_keys_are_independent(): void
+    #[Test]
+    public function different_keys_are_independent(): void
     {
         // Arrange
         $counter = new InMemoryAtomicCounter;
@@ -50,7 +54,8 @@ final class InMemoryAtomicCounterTest extends TestCase
         self::assertSame(0, $b, 'key b also starts at initial (independent)');
     }
 
-    public function test_wasreinitialized_returns_true_on_first_call_only(): void
+    #[Test]
+    public function wasreinitialized_returns_true_on_first_call_only(): void
     {
         // Arrange
         $counter = new InMemoryAtomicCounter;
@@ -64,7 +69,8 @@ final class InMemoryAtomicCounterTest extends TestCase
         self::assertFalse($second, 'Subsequent calls report no reinit');
     }
 
-    public function test_clear_resets_state(): void
+    #[Test]
+    public function clear_resets_state(): void
     {
         // Arrange
         $counter = new InMemoryAtomicCounter;

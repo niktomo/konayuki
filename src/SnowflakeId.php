@@ -77,6 +77,7 @@ final readonly class SnowflakeId implements Stringable
         return crc32((string) $this->value) % $shardCount;
     }
 
+    #[\Override]
     public function __toString(): string
     {
         return (string) $this->value;

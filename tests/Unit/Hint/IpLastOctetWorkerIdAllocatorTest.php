@@ -7,6 +7,7 @@ namespace Konayuki\Tests\Unit\Hint;
 use Konayuki\Hint\IpLastOctetWorkerIdAllocator;
 use Konayuki\Layout;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class IpLastOctetWorkerIdAllocatorTest extends TestCase
@@ -23,8 +24,9 @@ final class IpLastOctetWorkerIdAllocatorTest extends TestCase
         yield 'public IP last octet' => ['8.8.8.8', 8];
     }
 
+    #[Test]
     #[DataProvider('ipv4LastOctetCases')]
-    public function test_extracts_last_octet_correctly(string $ip, int $expected): void
+    public function extracts_last_octet_correctly(string $ip, int $expected): void
     {
         // Arrange
         $allocator = new IpLastOctetWorkerIdAllocator(ipOverride: $ip);
@@ -36,7 +38,8 @@ final class IpLastOctetWorkerIdAllocatorTest extends TestCase
         self::assertSame($expected, $workerId, "last octet of {$ip} must be {$expected}");
     }
 
-    public function test_rejects_ipv6_address(): void
+    #[Test]
+    public function rejects_ipv6_address(): void
     {
         // Arrange
         $allocator = new IpLastOctetWorkerIdAllocator(ipOverride: '2001:db8::1');
@@ -46,7 +49,8 @@ final class IpLastOctetWorkerIdAllocatorTest extends TestCase
         $allocator->acquire();
     }
 
-    public function test_rejects_invalid_ip_string(): void
+    #[Test]
+    public function rejects_invalid_ip_string(): void
     {
         // Arrange
         $allocator = new IpLastOctetWorkerIdAllocator(ipOverride: 'not-an-ip');
@@ -56,14 +60,16 @@ final class IpLastOctetWorkerIdAllocatorTest extends TestCase
         $allocator->acquire();
     }
 
-    public function test_rejects_too_small_max_workers(): void
+    #[Test]
+    public function rejects_too_small_max_workers(): void
     {
         // last octet can be 0-255, so maxWorkers must be >= 256
         $this->expectException(\InvalidArgumentException::class);
         new IpLastOctetWorkerIdAllocator(ipOverride: '10.0.0.1', maxWorkers: 255);
     }
 
-    public function test_from_layout_rejects_too_few_worker_bits(): void
+    #[Test]
+    public function from_layout_rejects_too_few_worker_bits(): void
     {
         // Arrange — workerBits=7 means maxWorkerId=127, last octet 0-255 cannot fit
         $layout = new Layout(epochMs: 0, timestampBits: 44, workerBits: 7, sequenceBits: 12);
@@ -73,7 +79,8 @@ final class IpLastOctetWorkerIdAllocatorTest extends TestCase
         IpLastOctetWorkerIdAllocator::fromLayout($layout);
     }
 
-    public function test_from_layout_accepts_sufficient_worker_bits(): void
+    #[Test]
+    public function from_layout_accepts_sufficient_worker_bits(): void
     {
         // Arrange — 8 bits → maxWorkerId=255, exactly fits last octet
         $layout = new Layout(epochMs: 0, timestampBits: 43, workerBits: 8, sequenceBits: 12);
@@ -86,7 +93,8 @@ final class IpLastOctetWorkerIdAllocatorTest extends TestCase
         self::assertSame(17, $id, 'last octet of 10.0.0.17 must be 17');
     }
 
-    public function test_release_is_noop(): void
+    #[Test]
+    public function release_is_noop(): void
     {
         // Arrange
         $allocator = new IpLastOctetWorkerIdAllocator(ipOverride: '10.0.0.5');

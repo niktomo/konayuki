@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Konayuki\Tests\Feature;
 
 use Konayuki\Apcu\ApcuAtomicCounter;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class ApcuAtomicCounterTest extends TestCase
 {
+    #[\Override]
     protected function setUp(): void
     {
         if (! extension_loaded('apcu') || ! ini_get('apc.enable_cli')) {
@@ -17,7 +19,8 @@ final class ApcuAtomicCounterTest extends TestCase
         apcu_clear_cache();
     }
 
-    public function test_next_sequence_returns_monotonic_values(): void
+    #[Test]
+    public function next_sequence_returns_monotonic_values(): void
     {
         // Given
         $counter = new ApcuAtomicCounter;
@@ -31,7 +34,8 @@ final class ApcuAtomicCounterTest extends TestCase
         self::assertSame([0, 1, 2], [$a, $b, $c], 'first call returns initial (0), then increments');
     }
 
-    public function test_next_sequence_honors_nonzero_initial_value(): void
+    #[Test]
+    public function next_sequence_honors_nonzero_initial_value(): void
     {
         // Given
         $counter = new ApcuAtomicCounter;
@@ -45,7 +49,8 @@ final class ApcuAtomicCounterTest extends TestCase
         self::assertSame(501, $b, 'second call increments from 500');
     }
 
-    public function test_different_keys_are_independent(): void
+    #[Test]
+    public function different_keys_are_independent(): void
     {
         // Given
         $counter = new ApcuAtomicCounter;
@@ -59,7 +64,8 @@ final class ApcuAtomicCounterTest extends TestCase
         self::assertSame(0, $b, 'key b also starts at initial (independent)');
     }
 
-    public function test_wasreinitialized_true_on_fresh_apcu(): void
+    #[Test]
+    public function wasreinitialized_true_on_fresh_apcu(): void
     {
         // Given — APCu was just cleared in setUp()
         $counter = new ApcuAtomicCounter;
@@ -71,7 +77,8 @@ final class ApcuAtomicCounterTest extends TestCase
         self::assertTrue($reinit, 'fresh APCu reports reinitialization');
     }
 
-    public function test_wasreinitialized_false_after_sentinel_set(): void
+    #[Test]
+    public function wasreinitialized_false_after_sentinel_set(): void
     {
         // Given
         $first = new ApcuAtomicCounter;
@@ -85,7 +92,8 @@ final class ApcuAtomicCounterTest extends TestCase
         self::assertFalse($reinit, 'second instance in same process sees existing sentinel');
     }
 
-    public function test_wasreinitialized_detects_wipe_on_running_instance(): void
+    #[Test]
+    public function wasreinitialized_detects_wipe_on_running_instance(): void
     {
         // Given — establish sentinel for this process
         $counter = new ApcuAtomicCounter;

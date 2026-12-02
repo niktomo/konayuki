@@ -10,11 +10,13 @@ use Konayuki\InMemory\InMemoryAtomicCounter;
 use Konayuki\Layout;
 use Konayuki\RealTimestamp;
 use Konayuki\Sequence\MonotonicSequenceStrategy;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class IdGeneratorTest extends TestCase
 {
-    public function test_emits_monotonically_increasing_sequence_within_same_ms(): void
+    #[Test]
+    public function emits_monotonically_increasing_sequence_within_same_ms(): void
     {
         // Arrange
         $layout = Layout::default();
@@ -37,7 +39,8 @@ final class IdGeneratorTest extends TestCase
         self::assertLessThan($c->value, $b->value, 'IDs strictly ascending (b<c)');
     }
 
-    public function test_sequence_resets_when_timestamp_advances(): void
+    #[Test]
+    public function sequence_resets_when_timestamp_advances(): void
     {
         // Arrange
         $layout = Layout::default();
@@ -58,7 +61,8 @@ final class IdGeneratorTest extends TestCase
         self::assertNotSame($a->timestamp(), $b->timestamp(), 'timestamps differ');
     }
 
-    public function test_blocks_until_next_ms_when_sequence_exhausted(): void
+    #[Test]
+    public function blocks_until_next_ms_when_sequence_exhausted(): void
     {
         // Arrange — pre-populate counter to one below max
         $layout = new Layout(epochMs: 0, timestampBits: 41, workerBits: 18, sequenceBits: 4);
@@ -88,7 +92,8 @@ final class IdGeneratorTest extends TestCase
         self::assertSame(0, $next->sequence(), 'fresh ms starts sequence at 0');
     }
 
-    public function test_rejects_out_of_range_worker_id(): void
+    #[Test]
+    public function rejects_out_of_range_worker_id(): void
     {
         $this->expectException(\InvalidArgumentException::class);
         new IdGenerator(
@@ -101,7 +106,8 @@ final class IdGeneratorTest extends TestCase
         );
     }
 
-    public function test_safety_wait_on_next_call_after_apcu_reinit(): void
+    #[Test]
+    public function safety_wait_on_next_call_after_apcu_reinit(): void
     {
         // Arrange — counter reports reinit on first wasReinitialized() call
         $layout = Layout::default();
@@ -119,7 +125,8 @@ final class IdGeneratorTest extends TestCase
         self::assertGreaterThan($startMs, $clock->nowMs(), 'Clock advanced by safety wait after reinit on first next()');
     }
 
-    public function test_constructor_does_not_advance_the_clock(): void
+    #[Test]
+    public function constructor_does_not_advance_the_clock(): void
     {
         // Arrange
         $layout = Layout::default();

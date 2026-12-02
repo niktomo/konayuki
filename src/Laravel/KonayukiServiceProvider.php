@@ -27,6 +27,7 @@ use Konayuki\WorkerIdAllocator;
 
 final class KonayukiServiceProvider extends ServiceProvider
 {
+    #[\Override]
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../../config/konayuki.php', 'konayuki');

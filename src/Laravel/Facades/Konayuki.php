@@ -12,6 +12,7 @@ use Konayuki\IdGenerator;
  */
 final class Konayuki extends Facade
 {
+    #[\Override]
     protected static function getFacadeAccessor(): string
     {
         return IdGenerator::class;
