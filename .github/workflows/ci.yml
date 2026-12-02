@@ -47,12 +47,12 @@ jobs:
           ini-values: apc.enabled=1, apc.enable_cli=1, apc.shm_size=256M, memory_limit=512M
           coverage: none
           tools: composer:v2
-
         env:
           # setup-php 2.40.0 cannot build an extension from git on bash 5.3 (ubuntu 26.04) unless
           # its sub directory is given: it runs `cd ""`. Fixed upstream in 7542bc9, not yet released.
           APCU_PATH: .
           REDIS_PATH: .
+
       - name: Get Composer cache directory
         id: composer-cache
         run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
