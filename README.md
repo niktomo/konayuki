@@ -54,7 +54,7 @@ High-throughput **63-bit Snowflake ID generator** with a **Hexagonal architectur
 ## Requirements
 
 - PHP ^8.3 (tested on 8.3, 8.4, 8.5 and 8.6)
-- Laravel ^13.0
+- Laravel ^13.0 (on Laravel 12, use the 1.x line: `composer require niktomo/konayuki:^1.0`)
 - `ext-apcu` for the default counter. On PHP 8.6, APCu 5.1.28 — the latest release — does not build; until a release supports 8.6, build APCu from its [master branch](https://github.com/krakjoe/apcu).
 - `ext-redis` (phpredis) only if you use `RedisAtomicCounter`. phpredis 6.3.0 does not build on PHP 8.6 either; its [`develop` branch](https://github.com/phpredis/phpredis) does.
 

@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [2.0.0] - Unreleased
+## [2.0.0] - 2026-12-02
 
 ### Changed (BREAKING)
 - **Laravel 12 support dropped**; `illuminate/support` is now `^13.0`, matching the package's PHP ^8.3 floor (Laravel 13's own minimum). Users on Laravel 12 should stay on `^1.0`. PHP requirement is unchanged.
