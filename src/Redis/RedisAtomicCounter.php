@@ -25,6 +25,10 @@ final readonly class RedisAtomicCounter implements AtomicCounter
 
     private string $sentinelKey;
 
+    private \Closure $eval;
+
+    private \Closure $set;
+
     private const string NEXT_SEQUENCE_SCRIPT = <<<'LUA'
         local key = KEYS[1]
         local initial = tonumber(ARGV[1])
@@ -40,14 +44,18 @@ final readonly class RedisAtomicCounter implements AtomicCounter
         LUA;
 
     public function __construct(
-        private object $client,
+        object $client,
         public string $keyPrefix = '',
     ) {
-        if (! method_exists($client, 'eval') || ! method_exists($client, 'set')) {
+        $eval = [$client, 'eval'];
+        $set = [$client, 'set'];
+        if (! is_callable($eval) || ! is_callable($set)) {
             throw new \InvalidArgumentException(
                 'Redis client must expose eval() and set() methods (phpredis or Predis compatible).'
             );
         }
+        $this->eval = $eval(...);
+        $this->set = $set(...);
         // Sentinel is per host+PID so every process independently detects a Redis flush.
         $this->sentinelKey = sprintf('%s%s:%s:%d', $keyPrefix, self::SENTINEL_BASE, gethostname(), getmypid());
     }
@@ -56,7 +64,7 @@ final readonly class RedisAtomicCounter implements AtomicCounter
     public function nextSequence(string $key, int $initialValue, int $ttlSeconds): int
     {
         $fullKey = $this->keyPrefix.$key;
-        $result = $this->callEval(self::NEXT_SEQUENCE_SCRIPT, [$fullKey, (string) $initialValue, (string) $ttlSeconds], 1);
+        $result = ($this->eval)(self::NEXT_SEQUENCE_SCRIPT, [$fullKey, (string) $initialValue, (string) $ttlSeconds], 1);
         if (! is_int($result)) {
             throw new \RuntimeException("Redis nextSequence failed for key: {$fullKey}");
         }
@@ -67,33 +75,8 @@ final readonly class RedisAtomicCounter implements AtomicCounter
     #[\Override]
     public function wasReinitialized(): bool
     {
-        $result = $this->callSet($this->sentinelKey, '1', ['NX']);
+        $result = ($this->set)($this->sentinelKey, '1', ['NX']);
 
         return $result === true || $result === 'OK';
-    }
-
-    /**
-     * Wraps the duck-typed eval() call so PHPStan does not need to inspect
-     * an unknown object's method signature.
-     *
-     * @param  list<string>  $args
-     */
-    private function callEval(string $script, array $args, int $numKeys): mixed
-    {
-        /** @var callable $eval */
-        $eval = [$this->client, 'eval'];
-
-        return $eval($script, $args, $numKeys);
-    }
-
-    /**
-     * @param  array<int|string, mixed>  $options
-     */
-    private function callSet(string $key, string $value, array $options): mixed
-    {
-        /** @var callable $set */
-        $set = [$this->client, 'set'];
-
-        return $set($key, $value, $options);
     }
 }

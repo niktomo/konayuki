@@ -72,17 +72,4 @@ final class HostnameHashWorkerIdAllocatorTest extends TestCase
         // Assert
         self::assertSame($via_factory->acquire(), $manually->acquire(), 'fromLayout matches manual construction');
     }
-
-    public function test_uses_real_gethostname_when_no_override(): void
-    {
-        // Arrange — no override → uses gethostname() under the hood
-        $allocator = new HostnameHashWorkerIdAllocator(maxWorkers: 1024);
-
-        // Act
-        $id = $allocator->acquire();
-
-        // Assert — should not throw, should be in range
-        self::assertGreaterThanOrEqual(0, $id, 'real hostname yields valid worker_id');
-        self::assertLessThan(1024, $id, 'real hostname yields valid worker_id');
-    }
 }

@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `orchestra/testbench` is now `^11.0`; `phpunit/phpunit` is `^12.5|^13.0`: PHPUnit 13 needs PHP 8.4.1+, so PHP 8.3 runs PHPUnit 12.5 and PHP 8.4 / 8.5 run PHPUnit 13.
 - Pint enforces `declare_strict_types`, so a PHP file without `declare(strict_types=1)` fails `pint --test` in CI and `pint` adds it.
 - README (en/ja): Laravel badge updated to 13.
+- `RedisAtomicCounter` checks at construction that the client's `eval()` and `set()` are callable, not merely declared: a client with a private `eval()` used to pass and fail on first use. The inline `@var callable` annotations are gone.
+- Tests: `RedisAtomicCounter` gets its first unit tests, which use a fake client at the Redis boundary to cover what it passes to `eval()` and how it reads the `eval()` / `set NX` results. The Lua script itself still needs a real Redis and is not covered. The test that uses the machine's real hostname moved from Unit to Feature.
 
 ## [1.0.1] - 2026-04-25
 
