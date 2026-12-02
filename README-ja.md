@@ -89,7 +89,7 @@ $id->sequence();               // 0..4095（ms 内）
 |---|---|---|---|
 | PHP-FPM / FrankenPHP / Octane | APCu | file-lock | *(空 — デフォルトで動く)* |
 | 複数キューワーカー | APCu | file-lock | *(空)* |
-| ローカルテスト（APCu なし） | file | file-lock | `KONAYUKI_COUNTER=file` |
+| ローカルテスト（APCu なし） | file | file-lock | *（`FileAtomicCounter` をバインド — [カウンタの切り替え](#カウンタの切り替え)を参照）* |
 
 ### 複数ホスト（2–1024 台） — `file-lock` はここでは使えない
 
@@ -99,7 +99,7 @@ $id->sequence();               // 0..4095（ms 内）
 | ECS / Nomad / オーケストレータが task index 注入 | APCu | fixed | `KONAYUKI_WORKER_ID_MODE=fixed`<br>`KONAYUKI_WORKER_ID=${ECS_TASK_INDEX}` |
 | ベアメタル / VM、全ホストが単一 /24 サブネット | APCu | ip-last-octet | `KONAYUKI_WORKER_ID_MODE=ip-last-octet` |
 | ベアメタル / VM、複数サブネット跨ぎ | APCu | ip-hash | `KONAYUKI_WORKER_ID_MODE=ip-hash` |
-| APCu 不可コンテナ、複数ホスト | redis | hostname-hash | `KONAYUKI_COUNTER=redis`<br>`KONAYUKI_WORKER_ID_MODE=hostname-hash` |
+| APCu 不可コンテナ、複数ホスト | redis | hostname-hash | `KONAYUKI_WORKER_ID_MODE=hostname-hash`<br>*（＋ `RedisAtomicCounter` をバインド — [カウンタの切り替え](#カウンタの切り替え)を参照）* |
 
 ### 超大規模（>1024 台）
 
@@ -160,7 +160,7 @@ Konayuki に存在する **PHP userland のロックは 1 種類だけ** — 起
 | アダプタ | スループット | レイテンシ | ロックスコープ | 再起動後保持? | 必要なもの |
 |---|---|---|---|---|---|
 | **APCu** *(デフォルト)* | **~2.5M IDs/秒** | ~400 ns | PHP マスタプロセス 1 つ | しない（インメモリ） | `ext-apcu` |
-| **Redis** | ~12K IDs/秒 | ~86 µs | クラスタ全体 | する | Redis + `ext-redis` |
+| **Redis** | ~12K IDs/秒 | ~86 µs | クラスタ全体 | する | Redis + `ext-redis`（phpredis。Predis は非対応） |
 | **File** | ~800 IDs/秒 | ~1.2 ms | ホスト全体（`flock`） | する | ローカル FS |
 
 ### いつ切り替えるか
@@ -178,23 +178,31 @@ flowchart TD
 
 **APCu + ホスト毎 worker_id** の組み合わせが本番のスイートスポット。各ホストが自前の APCu カウンタを持ち（ネットワークホップなし）、ユニーク `worker_id` がホスト跨ぎの衝突を構造的に不可能にする。
 
-### `.env` 例
+### カウンタの切り替え
 
-```dotenv
-# デフォルト（APCu）— env 不要
-# KONAYUKI_COUNTER=apcu
+ServiceProvider は `Konayuki\AtomicCounter` を `ApcuAtomicCounter` にバインドする。カウンタを `.env` で切り替える設定は無い。別のバックエンドを使うときは、アプリ側の ServiceProvider で `AtomicCounter` をバインドし直す（アプリの ServiceProvider はパッケージより後に登録されるので、こちらが優先される）:
 
-# Redis に切替
-KONAYUKI_COUNTER=redis
-REDIS_HOST=127.0.0.1
-REDIS_PORT=6379
+```php
+// app/Providers/AppServiceProvider.php
+use Illuminate\Support\Facades\Redis;
+use Konayuki\AtomicCounter;
+use Konayuki\File\FileAtomicCounter;
+use Konayuki\Redis\RedisAtomicCounter;
 
-# ファイルに切替（テスト用 — 極めて遅い）
-KONAYUKI_COUNTER=file
-KONAYUKI_COUNTER_FILE_DIR=/tmp/konayuki
+public function register(): void
+{
+    // Redis — 全ホストで共有（phpredis クライアントが必要: REDIS_CLIENT=phpredis）
+    $this->app->singleton(AtomicCounter::class, static fn (): AtomicCounter => new RedisAtomicCounter(
+        Redis::connection()->client(),
+        keyPrefix: 'konayuki:',
+    ));
+
+    // ファイル — テスト用、極めて遅い
+    // $this->app->singleton(AtomicCounter::class, static fn (): AtomicCounter => new FileAtomicCounter(
+    //     storage_path('konayuki/counter.state'),
+    // ));
+}
 ```
-
-> **注意:** `KONAYUKI_COUNTER` の切替は `config/konayuki.php` で配線する。古いコピーを fork している場合は `counter` ブロックの存在を確認すること。
 
 ### APCu サイジング (`apc.shm_size`)
 
@@ -487,13 +495,13 @@ long id = long.Parse(response["id"]);
 ```php
 use Kasumi\Scrambler;
 
-$scrambler = new Scrambler(salt: (int) env('SCRAMBLE_SALT'));
+$scrambler = app(Scrambler::class); // salt は KASUMI_SCRAMBLE_SALT（kasumi の Laravel 連携）
 
 // エンコード
 'id' => (string) $scrambler->scramble($id->value),   // "0yhgff51j5fube"（14文字 base36）
 
-// デコード（対合関数 — 同じ呼び出しで元に戻る）
-$originalValue = $scrambler->scramble($encoded)->toInt();
+// クライアントから受け取った文字列 ID をデコード（kasumi 2.0 以降）
+$originalValue = $scrambler->unscramble($encoded);
 ```
 
 ### なぜデフォルトが Redis ではなく APCu?

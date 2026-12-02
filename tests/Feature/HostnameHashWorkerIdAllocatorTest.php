@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Konayuki\Tests\Feature;
 
 use Konayuki\Hint\HostnameHashWorkerIdAllocator;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -13,7 +14,8 @@ use PHPUnit\Framework\TestCase;
  */
 final class HostnameHashWorkerIdAllocatorTest extends TestCase
 {
-    public function test_the_real_hostname_yields_a_worker_id_within_range(): void
+    #[Test]
+    public function the_real_hostname_yields_a_worker_id_within_range(): void
     {
         // Given: ホスト名の上書きなし
         $allocator = new HostnameHashWorkerIdAllocator(maxWorkers: 1024);

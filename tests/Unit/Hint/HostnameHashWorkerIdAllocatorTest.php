@@ -6,11 +6,13 @@ namespace Konayuki\Tests\Unit\Hint;
 
 use Konayuki\Hint\HostnameHashWorkerIdAllocator;
 use Konayuki\Layout;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class HostnameHashWorkerIdAllocatorTest extends TestCase
 {
-    public function test_returns_value_within_max_workers(): void
+    #[Test]
+    public function returns_value_within_max_workers(): void
     {
         // Arrange
         $allocator = new HostnameHashWorkerIdAllocator(hostnameOverride: 'app-7.svc.cluster.local', maxWorkers: 1024);
@@ -23,7 +25,8 @@ final class HostnameHashWorkerIdAllocatorTest extends TestCase
         self::assertLessThan(1024, $id, 'worker_id must be < maxWorkers');
     }
 
-    public function test_is_deterministic_per_hostname(): void
+    #[Test]
+    public function is_deterministic_per_hostname(): void
     {
         // Arrange — two allocators with same hostname
         $a = new HostnameHashWorkerIdAllocator(hostnameOverride: 'web-3');
@@ -33,7 +36,8 @@ final class HostnameHashWorkerIdAllocatorTest extends TestCase
         self::assertSame($a->acquire(), $b->acquire(), 'same hostname must give same worker_id');
     }
 
-    public function test_statefulset_pod_names_distribute_well(): void
+    #[Test]
+    public function statefulset_pod_names_distribute_well(): void
     {
         // Arrange — typical k8s StatefulSet pod ordinals
         $workers = [];
@@ -46,7 +50,8 @@ final class HostnameHashWorkerIdAllocatorTest extends TestCase
         self::assertGreaterThanOrEqual(8, $unique, 'StatefulSet pod names should hash to distinct workers');
     }
 
-    public function test_from_layout_constrains_to_layout_max_workers(): void
+    #[Test]
+    public function from_layout_constrains_to_layout_max_workers(): void
     {
         // Arrange — 8-bit worker space (255 workers)
         $layout = new Layout(epochMs: 0, timestampBits: 41, workerBits: 8, sequenceBits: 14);
@@ -60,7 +65,8 @@ final class HostnameHashWorkerIdAllocatorTest extends TestCase
         self::assertLessThanOrEqual($layout->maxWorkerId, $id, 'worker_id must not exceed layout max');
     }
 
-    public function test_from_layout_matches_manual_construction(): void
+    #[Test]
+    public function from_layout_matches_manual_construction(): void
     {
         // Arrange
         $layout = Layout::default();

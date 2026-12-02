@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Konayuki\Tests\Unit\Redis;
 
 /**
- * Stands in for phpredis / Predis: records eval() calls and returns fixed results.
+ * Stands in for a phpredis client: records eval() calls and returns fixed results.
  */
 final class FakeRedisClient
 {

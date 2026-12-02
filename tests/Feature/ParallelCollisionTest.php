@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Konayuki\Tests\Feature;
 
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -37,7 +38,8 @@ final class ParallelCollisionTest extends TestCase
         }
     }
 
-    public function test_parallel_processes_emit_zero_duplicate_ids(): void
+    #[Test]
+    public function parallel_processes_emit_zero_duplicate_ids(): void
     {
         // Given — N child PHP processes share APCu (single host) and a FileLock allocator
         $script = $this->writeChildScript();
@@ -117,7 +119,8 @@ final class ParallelCollisionTest extends TestCase
         }
     }
 
-    public function test_eight_processes_starting_simultaneously_emit_8000_unique_ids(): void
+    #[Test]
+    public function eight_processes_starting_simultaneously_emit_8000_unique_ids(): void
     {
         // Given — 8 child processes share a common barrier timestamp; each will busy-spin
         // until the wall clock crosses the barrier, then immediately emit 1000 IDs. This

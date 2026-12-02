@@ -35,8 +35,8 @@ echo PHP_EOL . 'konayuki-doctor — environment safety check' . PHP_EOL;
 echo str_repeat('=', 50) . PHP_EOL . PHP_EOL;
 
 // 1. PHP version
-$phpOk = PHP_VERSION_ID >= 80200;
-$report($phpOk ? 'OK' : 'FAIL', " PHP version: " . PHP_VERSION . ($phpOk ? '' : ' (require >= 8.2)'));
+$phpOk = PHP_VERSION_ID >= 80300;
+$report($phpOk ? 'OK' : 'FAIL', " PHP version: " . PHP_VERSION . ($phpOk ? '' : ' (require >= 8.3)'));
 
 // 2. APCu extension
 $apcuLoaded = extension_loaded('apcu');

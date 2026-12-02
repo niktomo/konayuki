@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Konayuki\Tests\Unit\Sequence;
 
 use Konayuki\Sequence\RandomSequenceStrategy;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class RandomSequenceStrategyTest extends TestCase
 {
-    public function test_returns_value_within_zero_to_max_inclusive(): void
+    #[Test]
+    public function returns_value_within_zero_to_max_inclusive(): void
     {
         // Arrange
         $strategy = new RandomSequenceStrategy;
@@ -23,7 +25,8 @@ final class RandomSequenceStrategyTest extends TestCase
         }
     }
 
-    public function test_distributes_across_full_range_over_many_samples(): void
+    #[Test]
+    public function distributes_across_full_range_over_many_samples(): void
     {
         // Arrange — 12-bit sequence has 4096 values; 5000 samples should spread broadly
         $strategy = new RandomSequenceStrategy;
@@ -40,7 +43,8 @@ final class RandomSequenceStrategyTest extends TestCase
         self::assertGreaterThan(2000, $unique, 'random distribution must span >2000 distinct values out of 4096');
     }
 
-    public function test_handles_zero_max_sequence(): void
+    #[Test]
+    public function handles_zero_max_sequence(): void
     {
         // Arrange — degenerate but legal: maxSequence=0 means single-value space {0}
         $strategy = new RandomSequenceStrategy;
@@ -49,7 +53,8 @@ final class RandomSequenceStrategyTest extends TestCase
         self::assertSame(0, $strategy->initialValue(0), 'maxSequence=0 forces value=0');
     }
 
-    public function test_rejects_negative_max_sequence(): void
+    #[Test]
+    public function rejects_negative_max_sequence(): void
     {
         // Arrange
         $strategy = new RandomSequenceStrategy;

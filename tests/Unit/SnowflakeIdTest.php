@@ -6,11 +6,13 @@ namespace Konayuki\Tests\Unit;
 
 use Konayuki\Layout;
 use Konayuki\SnowflakeId;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class SnowflakeIdTest extends TestCase
 {
-    public function test_compose_and_decompose_roundtrip(): void
+    #[Test]
+    public function compose_and_decompose_roundtrip(): void
     {
         // Arrange
         $layout = Layout::default();
@@ -29,7 +31,8 @@ final class SnowflakeIdTest extends TestCase
         self::assertSame(7, $id->sequence(), 'sequence roundtrips');
     }
 
-    public function test_fromint_preserves_value(): void
+    #[Test]
+    public function fromint_preserves_value(): void
     {
         // Arrange
         $layout = Layout::default();
@@ -45,25 +48,29 @@ final class SnowflakeIdTest extends TestCase
         self::assertSame($original->sequence(), $rebuilt->sequence(), 'sequence unchanged');
     }
 
-    public function test_rejects_out_of_range_timestamp(): void
+    #[Test]
+    public function rejects_out_of_range_timestamp(): void
     {
         $this->expectException(\InvalidArgumentException::class);
         SnowflakeId::compose(-1, 0, 0, Layout::default());
     }
 
-    public function test_rejects_out_of_range_worker_id(): void
+    #[Test]
+    public function rejects_out_of_range_worker_id(): void
     {
         $this->expectException(\InvalidArgumentException::class);
         SnowflakeId::compose(0, 1024, 0, Layout::default());
     }
 
-    public function test_rejects_out_of_range_sequence(): void
+    #[Test]
+    public function rejects_out_of_range_sequence(): void
     {
         $this->expectException(\InvalidArgumentException::class);
         SnowflakeId::compose(0, 0, 4096, Layout::default());
     }
 
-    public function test_value_is_always_non_negative_63bit_int(): void
+    #[Test]
+    public function value_is_always_non_negative_63bit_int(): void
     {
         // Arrange
         $layout = Layout::default();
@@ -74,9 +81,10 @@ final class SnowflakeIdTest extends TestCase
         self::assertLessThanOrEqual(PHP_INT_MAX, $id->value, 'value must fit PHP int');
     }
 
-    public function test_shardkey_uses_low_bits_not_timestamp(): void
+    #[Test]
+    public function shardkey_uses_low_bits_not_timestamp(): void
     {
-        // Given two IDs issued in the same ms with different workerIds/sequences,
+        // Arrange — two IDs issued in the same ms with different workerIds/sequences,
         // shardKey() must distribute them to different shards rather than clumping
         // on timestamp.
         $layout = Layout::default();

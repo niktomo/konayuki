@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Konayuki\Tests\Unit;
 
 use Konayuki\Layout;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class LayoutTest extends TestCase
 {
-    public function test_default_layout_has_63_bit_total(): void
+    #[Test]
+    public function default_layout_has_63_bit_total(): void
     {
         // Arrange + Act
         $layout = Layout::default();
@@ -25,14 +27,16 @@ final class LayoutTest extends TestCase
         self::assertSame(12, $layout->sequenceBits, 'Default sequence bits');
     }
 
-    public function test_bit_totals_must_equal_63(): void
+    #[Test]
+    public function bit_totals_must_equal_63(): void
     {
         // Arrange + Act + Assert
         $this->expectException(\InvalidArgumentException::class);
         new Layout(epochMs: 0, timestampBits: 42, workerBits: 10, sequenceBits: 12);
     }
 
-    public function test_max_values_correspond_to_bit_widths(): void
+    #[Test]
+    public function max_values_correspond_to_bit_widths(): void
     {
         // Arrange
         $layout = new Layout(epochMs: 0, timestampBits: 41, workerBits: 10, sequenceBits: 12);

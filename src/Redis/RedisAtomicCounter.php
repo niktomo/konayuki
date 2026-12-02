@@ -13,11 +13,12 @@ use Konayuki\AtomicCounter;
  * creation (replicating ApcuAtomicCounter's TTL semantics). Survives across all
  * hosts that share the same Redis instance.
  *
- * Accepts any client exposing the phpredis-compatible API:
+ * Requires a phpredis (\Redis) client, or one with the same API:
  *   - eval(string $script, array $args, int $numKeys): mixed
  *   - set(string $key, mixed $value, mixed $options): mixed
  *
- * Both phpredis (\Redis) and Predis (\Predis\Client) satisfy this contract.
+ * Predis is not supported: its eval() takes the key count before the keys, and SET
+ * returns a Status object rather than true.
  */
 final readonly class RedisAtomicCounter implements AtomicCounter
 {
@@ -51,7 +52,7 @@ final readonly class RedisAtomicCounter implements AtomicCounter
         $set = [$client, 'set'];
         if (! is_callable($eval) || ! is_callable($set)) {
             throw new \InvalidArgumentException(
-                'Redis client must expose eval() and set() methods (phpredis or Predis compatible).'
+                'Redis client must expose eval() and set() methods (phpredis).'
             );
         }
         $this->eval = $eval(...);

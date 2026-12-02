@@ -11,6 +11,7 @@ use Konayuki\RealTimestamp;
 use Konayuki\Sequence\MonotonicSequenceStrategy;
 use Konayuki\Sequence\RandomSequenceStrategy;
 use Konayuki\SystemClock;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class IdGeneratorWithApcuTest extends TestCase
@@ -24,7 +25,8 @@ final class IdGeneratorWithApcuTest extends TestCase
         apcu_clear_cache();
     }
 
-    public function test_emits_unique_ids_under_real_clock(): void
+    #[Test]
+    public function emits_unique_ids_under_real_clock(): void
     {
         // Given — generator wired to APCu + system clock
         $generator = new IdGenerator(
@@ -46,7 +48,8 @@ final class IdGeneratorWithApcuTest extends TestCase
         self::assertCount(10_000, array_unique($ids), 'No collisions in 10k IDs');
     }
 
-    public function test_ids_are_monotonic_within_single_process(): void
+    #[Test]
+    public function ids_are_monotonic_within_single_process(): void
     {
         // Given
         $generator = new IdGenerator(
@@ -68,7 +71,8 @@ final class IdGeneratorWithApcuTest extends TestCase
         }
     }
 
-    public function test_random_sequence_mode_still_produces_unique_ids(): void
+    #[Test]
+    public function random_sequence_mode_still_produces_unique_ids(): void
     {
         // Given — generator wired with RandomSequenceStrategy (each ms window starts at random initial value)
         $generator = new IdGenerator(

@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Konayuki\Tests\Unit\Sequence;
 
 use Konayuki\Sequence\MonotonicSequenceStrategy;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class MonotonicSequenceStrategyTest extends TestCase
 {
-    public function test_always_returns_zero_regardless_of_max_sequence(): void
+    #[Test]
+    public function always_returns_zero_regardless_of_max_sequence(): void
     {
         // Arrange
         $strategy = new MonotonicSequenceStrategy;
@@ -21,7 +23,8 @@ final class MonotonicSequenceStrategyTest extends TestCase
         self::assertSame(0, $strategy->initialValue(PHP_INT_MAX), 'large maxSequence yields 0');
     }
 
-    public function test_is_deterministic_across_calls(): void
+    #[Test]
+    public function is_deterministic_across_calls(): void
     {
         // Arrange
         $strategy = new MonotonicSequenceStrategy;

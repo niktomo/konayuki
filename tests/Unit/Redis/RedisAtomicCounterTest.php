@@ -6,6 +6,7 @@ namespace Konayuki\Tests\Unit\Redis;
 
 use Konayuki\Redis\RedisAtomicCounter;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -14,17 +15,19 @@ use PHPUnit\Framework\TestCase;
  */
 final class RedisAtomicCounterTest extends TestCase
 {
-    public function test_a_client_without_eval_and_set_is_rejected(): void
+    #[Test]
+    public function a_client_without_eval_and_set_is_rejected(): void
     {
         // Assert
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Redis client must expose eval() and set() methods (phpredis or Predis compatible).');
+        $this->expectExceptionMessage('Redis client must expose eval() and set() methods (phpredis).');
 
         // Act
         new RedisAtomicCounter(new \stdClass);
     }
 
-    public function test_next_sequence_returns_the_value_the_script_returns_for_the_prefixed_key(): void
+    #[Test]
+    public function next_sequence_returns_the_value_the_script_returns_for_the_prefixed_key(): void
     {
         // Arrange
         $client = new FakeRedisClient(evalResult: 7);
@@ -38,7 +41,8 @@ final class RedisAtomicCounterTest extends TestCase
         $this->assertSame([['app:seq', '3', '60'], 1], [$client->evalCalls[0][1], $client->evalCalls[0][2]], '接頭辞付きのキー・初期値・TTL を 1 つのキーとして渡すこと');
     }
 
-    public function test_next_sequence_fails_when_the_script_does_not_return_an_integer(): void
+    #[Test]
+    public function next_sequence_fails_when_the_script_does_not_return_an_integer(): void
     {
         // Arrange — Redis のエラー時、phpredis は false を返す
         $counter = new RedisAtomicCounter(new FakeRedisClient(evalResult: false));
@@ -57,13 +61,14 @@ final class RedisAtomicCounterTest extends TestCase
     public static function setResults(): iterable
     {
         yield 'phpredis: 新しく書けた (true)' => [true, true];
-        yield 'Predis: 新しく書けた (OK)' => ['OK', true];
+        yield "'OK' を返すクライアント: 新しく書けた" => ['OK', true];
         yield 'すでにある (false)' => [false, false];
         yield 'すでにある (null)' => [null, false];
     }
 
+    #[Test]
     #[DataProvider('setResults')]
-    public function test_reinitialization_is_reported_only_when_the_sentinel_was_newly_written(mixed $setResult, bool $expected): void
+    public function reinitialization_is_reported_only_when_the_sentinel_was_newly_written(mixed $setResult, bool $expected): void
     {
         // Arrange
         $counter = new RedisAtomicCounter(new FakeRedisClient(setResult: $setResult));
