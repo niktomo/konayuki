@@ -16,7 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Class constants now declare their types (e.g. `public const string DEFAULT_KEY_PREFIX`), a PHP 8.3 feature.
 - Methods that implement an interface or override a parent method carry `#[\Override]`. PHPStan's `checkMissingOverrideMethodAttribute` is enabled so a missing attribute fails CI.
-- `orchestra/testbench` is now `^11.0`.
+- `orchestra/testbench` is now `^11.0`; `phpunit/phpunit` is `^12.5|^13.0`: PHPUnit 13 needs PHP 8.4.1+, so PHP 8.3 runs PHPUnit 12.5 and PHP 8.4 / 8.5 run PHPUnit 13.
+- Pint enforces `declare_strict_types`, so a PHP file without `declare(strict_types=1)` fails `pint --test` in CI and `pint` adds it.
 - README (en/ja): Laravel badge updated to 13.
 
 ## [1.0.1] - 2026-04-25
