@@ -36,6 +36,7 @@
 
 ## 目次
 
+- [要件](#要件)
 - [Quick Start](#quick-start)
 - [設定マトリクス](#設定マトリクス--デプロイ形態から選ぶ)
 - [並行処理モデル](#並行処理モデル--なぜ-next-が複数プロセスから安全か)
@@ -43,12 +44,19 @@
 - [worker_id 戦略（起動時の一意性）](#worker_id-戦略起動時の一意性)
 - [ビット配置](#ビット配置)
 - [Epoch](#epoch)
-- [タイムスタンプ戦略](#タイムスタンプ戦略)
+- [シーケンス戦略](#シーケンス戦略)
 - [ベンチマーク](#ベンチマーク)
 - [なぜ Konayuki?](#なぜ-konayuki)
 - [FAQ](#faq)
 
 ---
+
+## 要件
+
+- PHP ^8.3（8.3 / 8.4 / 8.5 / 8.6 でテスト済み）
+- Laravel ^13.0
+- `ext-apcu`（デフォルトのカウンタ）。PHP 8.6 では APCu の最新リリース 5.1.28 がビルドできない。8.6 対応のリリースが出るまでは [master ブランチ](https://github.com/krakjoe/apcu) からビルドする。
+- `ext-redis`（phpredis）は `RedisAtomicCounter` を使う場合のみ。phpredis 6.3.0 も PHP 8.6 ではビルドできず、[`develop` ブランチ](https://github.com/phpredis/phpredis) ならビルドできる。
 
 ## Quick Start
 

@@ -36,6 +36,7 @@ High-throughput **63-bit Snowflake ID generator** with a **Hexagonal architectur
 
 ## Table of Contents
 
+- [Requirements](#requirements)
 - [Quick Start](#quick-start)
 - [Configuration Matrix](#configuration-matrix-pick-your-shape)
 - [Concurrency Model](#concurrency-model-what-makes-next-multi-process-safe)
@@ -43,12 +44,19 @@ High-throughput **63-bit Snowflake ID generator** with a **Hexagonal architectur
 - [worker_id Strategy (boot-time uniqueness)](#worker_id-strategy-boot-time-uniqueness)
 - [Bit Layout](#bit-layout)
 - [Epoch](#epoch)
-- [Timestamp Strategy](#timestamp-strategy)
+- [Sequence Strategy](#sequence-strategy)
 - [Benchmarks](#benchmarks)
 - [Why Konayuki?](#why-konayuki)
 - [FAQ](#faq)
 
 ---
+
+## Requirements
+
+- PHP ^8.3 (tested on 8.3, 8.4, 8.5 and 8.6)
+- Laravel ^13.0
+- `ext-apcu` for the default counter. On PHP 8.6, APCu 5.1.28 — the latest release — does not build; until a release supports 8.6, build APCu from its [master branch](https://github.com/krakjoe/apcu).
+- `ext-redis` (phpredis) only if you use `RedisAtomicCounter`. phpredis 6.3.0 does not build on PHP 8.6 either; its [`develop` branch](https://github.com/phpredis/phpredis) does.
 
 ## Quick Start
 

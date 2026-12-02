@@ -18,7 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Methods that implement an interface or override a parent method carry `#[\Override]`. PHPStan's `checkMissingOverrideMethodAttribute` is enabled so a missing attribute fails CI.
 - `orchestra/testbench` is now `^11.0`; `phpunit/phpunit` is `^12.5|^13.0`: PHPUnit 13 needs PHP 8.4.1+, so PHP 8.3 runs PHPUnit 12.5 and PHP 8.4 / 8.5 run PHPUnit 13.
 - Pint enforces `declare_strict_types`, so a PHP file without `declare(strict_types=1)` fails `pint --test` in CI and `pint` adds it.
-- README (en/ja): Laravel badge updated to 13.
+- README (en/ja): Laravel badge updated to 13. A Requirements section lists PHP ^8.3 (tested on 8.3–8.6), Laravel ^13.0 and the extensions, including that APCu 5.1.28 and phpredis 6.3.0 do not build on PHP 8.6 yet. The table of contents linked a "Timestamp Strategy" section that does not exist; it now links "Sequence Strategy".
+- CI adds PHP 8.6. Its job builds APCu and phpredis from their development branches, since their latest releases do not build on 8.6, and does not block until releases support it.
 - `RedisAtomicCounter` checks at construction that the client's `eval()` and `set()` are callable, not merely declared: a client with a private `eval()` used to pass and fail on first use. The inline `@var callable` annotations are gone.
 - `RedisAtomicCounter` is documented as requiring a phpredis client. Its docblock and constructor error said Predis was supported too, but Predis takes `eval()`'s arguments in another order and returns a `Status` object from `SET`, so it never worked. The error message is now `Redis client must expose eval() and set() methods (phpredis).`
 - `bin/konayuki-doctor` requires PHP 8.3, matching `composer.json` (it still accepted 8.2).
