@@ -16,16 +16,17 @@ use PHPUnit\Framework\TestCase;
  */
 final class ParallelCollisionTest extends TestCase
 {
-    private const PROCESSES = 6;
+    private const int PROCESSES = 6;
 
-    private const IDS_PER_PROCESS = 2_000;
+    private const int IDS_PER_PROCESS = 2_000;
 
-    private const BARRIER_PROCESSES = 8;
+    private const int BARRIER_PROCESSES = 8;
 
-    private const BARRIER_IDS_PER_PROCESS = 1_000;
+    private const int BARRIER_IDS_PER_PROCESS = 1_000;
 
-    private const BARRIER_DELAY_US = 500_000;
+    private const int BARRIER_DELAY_US = 500_000;
 
+    #[\Override]
     protected function setUp(): void
     {
         if (! extension_loaded('apcu') || ! ini_get('apc.enable_cli')) {

@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0] - Unreleased
+
+### Changed (BREAKING)
+- **Laravel 12 support dropped**; `illuminate/support` is now `^13.0`, matching the package's PHP ^8.3 floor (Laravel 13's own minimum). Users on Laravel 12 should stay on `^1.0`. PHP requirement is unchanged.
+- `IdGenerator`, `ApcuAtomicCounter`, `FileAtomicCounter`, `RedisAtomicCounter`, `FixedWorkerIdAllocator`, `HostnameHashWorkerIdAllocator`, `IpHashWorkerIdAllocator` and `IpLastOctetWorkerIdAllocator` are now `final readonly class`. Constructors, public methods and behaviour are unchanged; dynamic properties can no longer be attached to their instances.
+
+### Changed
+- Class constants now declare their types (e.g. `public const string DEFAULT_KEY_PREFIX`), a PHP 8.3 feature.
+- Methods that implement an interface or override a parent method carry `#[\Override]`. PHPStan's `checkMissingOverrideMethodAttribute` is enabled so a missing attribute fails CI.
+- `orchestra/testbench` is now `^11.0`.
+- README (en/ja): Laravel badge updated to 13.
+
+## [1.0.1] - 2026-04-25
+
+### Fixed
+- Sentinel keys are now per process (`getmypid()`, plus `gethostname()` for Redis). Previously a shared sentinel let only the first process detect an APCu / Redis / file wipe, so other processes could skip the safety wait and emit colliding IDs in the same millisecond.
+
 ## [1.0.0] — 2026-04-25
 
 ### Added

@@ -20,10 +20,10 @@ use Konayuki\WorkerIdAllocator;
  * For multi-subnet deployments, use {@see IpHashWorkerIdAllocator} or
  * {@see HostnameHashWorkerIdAllocator} instead.
  */
-final class IpLastOctetWorkerIdAllocator implements WorkerIdAllocator
+final readonly class IpLastOctetWorkerIdAllocator implements WorkerIdAllocator
 {
     public function __construct(
-        private readonly ?string $ipOverride = null,
+        private ?string $ipOverride = null,
         int $maxWorkers = 1024,
     ) {
         if ($maxWorkers < 256) {
@@ -44,6 +44,7 @@ final class IpLastOctetWorkerIdAllocator implements WorkerIdAllocator
         return new self($ipOverride, $layout->maxWorkerId + 1);
     }
 
+    #[\Override]
     public function acquire(): int
     {
         $ip = $this->ipOverride ?? IpResolver::primaryIpv4();
@@ -55,6 +56,7 @@ final class IpLastOctetWorkerIdAllocator implements WorkerIdAllocator
         return (int) $parts[3];
     }
 
+    #[\Override]
     public function release(): void
     {
         // no-op — deterministic allocation holds no resources

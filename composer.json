@@ -14,13 +14,13 @@
     "require": {
         "php": "^8.3",
         "ext-apcu": "*",
-        "illuminate/support": "^12.0|^13.0"
+        "illuminate/support": "^13.0"
     },
     "require-dev": {
         "phpunit/phpunit": "^12.0",
         "phpstan/phpstan": "^2.0",
         "laravel/pint": "^1.0",
-        "orchestra/testbench": "^10.0",
+        "orchestra/testbench": "^11.0",
         "larastan/larastan": "^3.9"
     },
     "autoload": {

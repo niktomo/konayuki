@@ -32,6 +32,7 @@ final class FileLockWorkerIdAllocator implements WorkerIdAllocator
         }
     }
 
+    #[\Override]
     public function acquire(): int
     {
         if ($this->acquiredId !== null) {
@@ -62,6 +63,7 @@ final class FileLockWorkerIdAllocator implements WorkerIdAllocator
         );
     }
 
+    #[\Override]
     public function release(): void
     {
         if ($this->lockHandle !== null) {

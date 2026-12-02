@@ -16,11 +16,11 @@ use Konayuki\WorkerIdAllocator;
  *    With maxWorkers=1024 and 32 hosts, P(collision) ≈ 47%; with 8 hosts, ≈ 3%.
  *  - For larger deployments, prefer hostname-based or cloud-metadata allocators.
  */
-final class IpHashWorkerIdAllocator implements WorkerIdAllocator
+final readonly class IpHashWorkerIdAllocator implements WorkerIdAllocator
 {
     public function __construct(
-        private readonly ?string $ipOverride = null,
-        private readonly int $maxWorkers = 1024,
+        private ?string $ipOverride = null,
+        private int $maxWorkers = 1024,
     ) {}
 
     public static function fromLayout(Layout $layout, ?string $ipOverride = null): self
@@ -28,6 +28,7 @@ final class IpHashWorkerIdAllocator implements WorkerIdAllocator
         return new self($ipOverride, $layout->maxWorkerId + 1);
     }
 
+    #[\Override]
     public function acquire(): int
     {
         $ip = $this->ipOverride ?? IpResolver::primaryIp();
@@ -35,6 +36,7 @@ final class IpHashWorkerIdAllocator implements WorkerIdAllocator
         return HintHasher::toWorkerId($ip, $this->maxWorkers);
     }
 
+    #[\Override]
     public function release(): void
     {
         // no-op

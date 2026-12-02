@@ -20,11 +20,11 @@ use Konayuki\WorkerIdAllocator;
  *    after restart. Use {@see IpHashWorkerIdAllocator} or cloud allocators instead.
  *  - Probabilistic collision: same trade-off as IpHashWorkerIdAllocator.
  */
-final class HostnameHashWorkerIdAllocator implements WorkerIdAllocator
+final readonly class HostnameHashWorkerIdAllocator implements WorkerIdAllocator
 {
     public function __construct(
-        private readonly ?string $hostnameOverride = null,
-        private readonly int $maxWorkers = 1024,
+        private ?string $hostnameOverride = null,
+        private int $maxWorkers = 1024,
     ) {}
 
     public static function fromLayout(Layout $layout, ?string $hostnameOverride = null): self
@@ -32,6 +32,7 @@ final class HostnameHashWorkerIdAllocator implements WorkerIdAllocator
         return new self($hostnameOverride, $layout->maxWorkerId + 1);
     }
 
+    #[\Override]
     public function acquire(): int
     {
         $hostname = $this->hostnameOverride ?? gethostname();
@@ -42,6 +43,7 @@ final class HostnameHashWorkerIdAllocator implements WorkerIdAllocator
         return HintHasher::toWorkerId($hostname, $this->maxWorkers);
     }
 
+    #[\Override]
     public function release(): void
     {
         // no-op

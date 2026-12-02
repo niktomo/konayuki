@@ -24,17 +24,18 @@ use Konayuki\AtomicCounter;
  *   apcu_add "consume" the detection signal; all others would see false and
  *   skip the safety wait, risking same-ms collisions.
  */
-final class ApcuAtomicCounter implements AtomicCounter
+final readonly class ApcuAtomicCounter implements AtomicCounter
 {
-    public const DEFAULT_KEY_PREFIX = 'konayuki:seq';
+    public const string DEFAULT_KEY_PREFIX = 'konayuki:seq';
 
-    private readonly string $sentinelKey;
+    private string $sentinelKey;
 
     public function __construct(string $keyPrefix = self::DEFAULT_KEY_PREFIX)
     {
         $this->sentinelKey = sprintf('%s:_sentinel:%d', $keyPrefix, getmypid());
     }
 
+    #[\Override]
     public function nextSequence(string $key, int $initialValue, int $ttlSeconds): int
     {
         // apcu_add is atomic: only the first caller for a given key succeeds.
@@ -51,6 +52,7 @@ final class ApcuAtomicCounter implements AtomicCounter
         return $value;
     }
 
+    #[\Override]
     public function wasReinitialized(): bool
     {
         // apcu_add returns true only if the key was absent (APCu wipe or first run for this PID).

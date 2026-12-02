@@ -25,6 +25,7 @@ use Konayuki\SequenceStrategy;
  */
 final class RandomSequenceStrategy implements SequenceStrategy
 {
+    #[\Override]
     public function initialValue(int $maxSequence): int
     {
         if ($maxSequence < 0) {

@@ -11,12 +11,14 @@ final class FileLockWorkerIdAllocatorTest extends TestCase
 {
     private string $tmpDir;
 
+    #[\Override]
     protected function setUp(): void
     {
         $this->tmpDir = sys_get_temp_dir().'/konayuki-test-'.uniqid();
         mkdir($this->tmpDir, 0775, true);
     }
 
+    #[\Override]
     protected function tearDown(): void
     {
         $files = glob($this->tmpDir.'/*') ?: [];

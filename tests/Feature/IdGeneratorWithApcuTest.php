@@ -15,6 +15,7 @@ use PHPUnit\Framework\TestCase;
 
 final class IdGeneratorWithApcuTest extends TestCase
 {
+    #[\Override]
     protected function setUp(): void
     {
         if (! extension_loaded('apcu') || ! ini_get('apc.enable_cli')) {

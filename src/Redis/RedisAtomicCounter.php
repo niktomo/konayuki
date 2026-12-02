@@ -19,13 +19,13 @@ use Konayuki\AtomicCounter;
  *
  * Both phpredis (\Redis) and Predis (\Predis\Client) satisfy this contract.
  */
-final class RedisAtomicCounter implements AtomicCounter
+final readonly class RedisAtomicCounter implements AtomicCounter
 {
-    private const SENTINEL_BASE = '__konayuki_alive__';
+    private const string SENTINEL_BASE = '__konayuki_alive__';
 
-    private readonly string $sentinelKey;
+    private string $sentinelKey;
 
-    private const NEXT_SEQUENCE_SCRIPT = <<<'LUA'
+    private const string NEXT_SEQUENCE_SCRIPT = <<<'LUA'
         local key = KEYS[1]
         local initial = tonumber(ARGV[1])
         local ttl = tonumber(ARGV[2])
@@ -40,8 +40,8 @@ final class RedisAtomicCounter implements AtomicCounter
         LUA;
 
     public function __construct(
-        private readonly object $client,
-        public readonly string $keyPrefix = '',
+        private object $client,
+        public string $keyPrefix = '',
     ) {
         if (! method_exists($client, 'eval') || ! method_exists($client, 'set')) {
             throw new \InvalidArgumentException(
@@ -52,6 +52,7 @@ final class RedisAtomicCounter implements AtomicCounter
         $this->sentinelKey = sprintf('%s%s:%s:%d', $keyPrefix, self::SENTINEL_BASE, gethostname(), getmypid());
     }
 
+    #[\Override]
     public function nextSequence(string $key, int $initialValue, int $ttlSeconds): int
     {
         $fullKey = $this->keyPrefix.$key;
@@ -63,6 +64,7 @@ final class RedisAtomicCounter implements AtomicCounter
         return $result;
     }
 
+    #[\Override]
     public function wasReinitialized(): bool
     {
         $result = $this->callSet($this->sentinelKey, '1', ['NX']);

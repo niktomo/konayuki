@@ -12,20 +12,22 @@ use Konayuki\WorkerIdAllocator;
  * Use only when worker_id uniqueness is guaranteed by an external mechanism (orchestrator
  * env, single-process setup, tests). Otherwise prefer FileLockWorkerIdAllocator.
  */
-final class FixedWorkerIdAllocator implements WorkerIdAllocator
+final readonly class FixedWorkerIdAllocator implements WorkerIdAllocator
 {
-    public function __construct(public readonly int $workerId)
+    public function __construct(public int $workerId)
     {
         if ($workerId < 0) {
             throw new \InvalidArgumentException('workerId must be >= 0.');
         }
     }
 
+    #[\Override]
     public function acquire(): int
     {
         return $this->workerId;
     }
 
+    #[\Override]
     public function release(): void
     {
         // no-op

@@ -15,6 +15,7 @@ use Konayuki\SequenceStrategy;
  */
 final class MonotonicSequenceStrategy implements SequenceStrategy
 {
+    #[\Override]
     public function initialValue(int $maxSequence): int
     {
         return 0;

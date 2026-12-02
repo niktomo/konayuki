@@ -4,20 +4,20 @@ declare(strict_types=1);
 
 namespace Konayuki;
 
-final class IdGenerator
+final readonly class IdGenerator
 {
-    private const MAX_ATTEMPTS = 10_000;
+    private const int MAX_ATTEMPTS = 10_000;
 
-    public const DEFAULT_KEY_PREFIX = 'konayuki:seq';
+    public const string DEFAULT_KEY_PREFIX = 'konayuki:seq';
 
     public function __construct(
-        private readonly AtomicCounter $counter,
-        private readonly Clock $clock,
-        private readonly Layout $layout,
-        private readonly TimestampStrategy $timestamp,
-        private readonly SequenceStrategy $sequence,
-        private readonly int $workerId,
-        private readonly string $keyPrefix = self::DEFAULT_KEY_PREFIX,
+        private AtomicCounter $counter,
+        private Clock $clock,
+        private Layout $layout,
+        private TimestampStrategy $timestamp,
+        private SequenceStrategy $sequence,
+        private int $workerId,
+        private string $keyPrefix = self::DEFAULT_KEY_PREFIX,
     ) {
         if ($workerId < 0 || $workerId > $layout->maxWorkerId) {
             throw new \InvalidArgumentException(
